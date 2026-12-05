@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { ErroHttp } from '../erros/erro-http';
 import * as servico from '../services/filmes.service';
 import { StatusHttp } from '../tipos/http';
-import { FiltrosFilme } from '../tipos/filme';
+import { Classificacao, FiltrosFilme } from '../tipos/filme';
 import {
     ehCampoOrdenacao,
     ehFilmeNovo,
@@ -11,8 +11,11 @@ import {
     lerInteiro,
     lerTexto,
 } from '../validacao/filme.validacao';
+
 type RequisicaoComId = Request<{ id: string }>;
-// Lê o :id da rota ou lança 400
+
+const CLASSIFICACOES_VALIDAS: Classificacao[] = ['L', '10', '12', '14', '16', '18'];
+
 function obterId(req: RequisicaoComId): number {
     const id = lerId(req.params.id);
     if (id === undefined) {
@@ -24,12 +27,43 @@ function obterId(req: RequisicaoComId): number {
     return id;
 }
 
-// Lê e valida a query string da listagem
+function lerBooleano(valor: unknown): boolean | undefined {
+    if (valor === undefined) {
+        return undefined;
+    }
+    if (valor === 'true' || valor === true) {
+        return true;
+    }
+    if (valor === 'false' || valor === false) {
+        return false;
+    }
+    throw new ErroHttp(
+        StatusHttp.RequisicaoInvalida,
+        'emCartaz deve ser true ou false'
+    );
+}
+
+function lerClassificacao(valor: unknown): Classificacao | undefined {
+    const texto = lerTexto(valor);
+    if (texto === undefined) {
+        return undefined;
+    }
+    if (!CLASSIFICACOES_VALIDAS.includes(texto as Classificacao)) {
+        throw new ErroHttp(
+            StatusHttp.RequisicaoInvalida,
+            'classificacao deve ser L, 10, 12, 14, 16 ou 18'
+        );
+    }
+    return texto as Classificacao;
+}
+
 function obterFiltros(query: Request['query']): FiltrosFilme {
     const pagina = lerInteiro(query.pagina, 1);
     const limite = lerInteiro(query.limite, 10);
     const ordem = lerTexto(query.ordem);
     const direcao = lerTexto(query.direcao) ?? 'asc';
+    const classificacao = lerClassificacao(query.classificacao);
+    const emCartaz = lerBooleano(query.emCartaz);
 
     if (pagina === undefined || limite === undefined || limite > 100) {
         throw new ErroHttp(
@@ -51,7 +85,8 @@ function obterFiltros(query: Request['query']): FiltrosFilme {
     }
     return {
         busca: lerTexto(query.busca),
-        classificacao: lerTexto(query.classificacao),
+        classificacao,
+        emCartaz,
         ordem,
         direcao,
         pagina,
