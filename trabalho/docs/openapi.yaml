@@ -1,0 +1,316 @@
+openapi: 3.0.3
+
+info:
+  title: API de Cinema
+  version: 1.0.0
+  description: API RESTful da disciplina Desenvolvimento Backend II.
+servers:
+  - url: http://localhost:3000
+    description: Desenvolvimento
+tags:
+  - name: Filmes
+    description: Cadastro e consulta de filmes
+components:
+  schemas:
+    Filme:
+      type: object
+      required:
+        - id
+        - titulo
+        - precoIngresso
+        - duracaoMinutos
+        - classificacao
+        - dataEstreia
+        - emCartaz
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          example: 1
+        titulo:
+          type: string
+          maxLength: 150
+          example: Interestelar
+        precoIngresso:
+          type: number
+          format: float
+          example: 32.0
+        duracaoMinutos:
+          type: integer
+          example: 169
+        classificacao:
+          type: string
+          maxLength: 2
+          example: "12"
+        dataEstreia:
+          type: string
+          format: date-time
+          example: "2026-11-05T00:00:00.000Z"
+        sinopse:
+          type: string
+          maxLength: 500
+          example: Um grupo de astronautas viaja através de um buraco de minhoca no espaço.
+        emCartaz:
+          type: boolean
+          example: true
+    FilmeNovo:
+      type: object
+      required:
+        - titulo
+        - precoIngresso
+        - duracaoMinutos
+        - classificacao
+        - dataEstreia
+      properties:
+        titulo:
+          type: string
+          maxLength: 150
+          example: Duna: Parte 2
+        precoIngresso:
+          type: number
+          format: float
+          minimum: 0
+          exclusiveMinimum: true
+          example: 35.0
+        duracaoMinutos:
+          type: integer
+          example: 166
+        classificacao:
+          type: string
+          maxLength: 2
+          example: "14"
+        dataEstreia:
+          type: string
+          format: date-time
+          example: "2026-11-12T00:00:00.000Z"
+        sinopse:
+          type: string
+          maxLength: 500
+          example: Paul Atreides se une a Chani e aos Fremen.
+        emCartaz:
+          type: boolean
+          default: true
+          example: true
+    FilmeParcial:
+      type: object
+      properties:
+        titulo:
+          type: string
+          maxLength: 150
+          example: Duna: Parte 2
+        precoIngresso:
+          type: number
+          format: float
+          example: 38.0
+        duracaoMinutos:
+          type: integer
+          example: 166
+        classificacao:
+          type: string
+          maxLength: 2
+          example: "14"
+        dataEstreia:
+          type: string
+          format: date-time
+          example: "2026-11-12T00:00:00.000Z"
+        sinopse:
+          type: string
+          maxLength: 500
+        emCartaz:
+          type: boolean
+          example: false
+    PaginaFilmes:
+      type: object
+      properties:
+        dados:
+          type: array
+          items:
+            $ref: '#/components/schemas/Filme'
+        total:
+          type: integer
+          example: 6
+        pagina:
+          type: integer
+          example: 1
+        limite:
+          type: integer
+          example: 10
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro:
+          type: string
+          example: Filme não encontrado
+  parameters:
+    IdFilme:
+      in: path
+      name: id
+      required: true
+      description: Identificador do filme
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+  responses:
+    RequisicaoInvalida:
+      description: Parâmetro ou query string malformada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    NaoEncontrado:
+      description: Filme não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    MetodoNaoPermitido:
+      description: Método HTTP não permitido nesta URI
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    TipoNaoSuportado:
+      description: O corpo não foi enviado como application/json
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    EntidadeInvalida:
+      description: Corpo com campos ausentes ou de tipo inválido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    Conflito:
+      description: Conflito com o estado atual do recurso
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+paths:
+  /filmes:
+    get:
+      tags: [Filmes]
+      operationId: listarFilmes
+      summary: Lista os filmes, com filtros e paginação
+      parameters:
+        - { in: query, name: busca, schema: { type: string } }
+        - { in: query, name: precoMin, schema: { type: number } }
+        - { in: query, name: precoMax, schema: { type: number } }
+        - { in: query, name: ordem, schema: { type: string, enum: [titulo, precoIngresso, duracaoMinutos, dataEstreia] } }
+        - { in: query, name: ordem, name: direcao, schema: { type: string, enum: [asc, desc], default: asc } }
+        - { in: query, name: pagina, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limite, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+      responses:
+        '200':
+          description: Página de filmes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaFilmes'
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+    post:
+      tags: [Filmes]
+      operationId: criarFilme
+      summary: Cria um filme
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmeNovo'
+      responses:
+        '201':
+          description: Filme criado
+          headers:
+            Location:
+              description: URI do novo filme
+              schema:
+                type: string
+                example: /filmes/7
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filme'
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
+        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+  /filmes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdFilme'
+    get:
+      tags: [Filmes]
+      operationId: buscarFilme
+      summary: Busca um filme pelo id
+      responses:
+        '200':
+          description: Filme encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filme'
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+    put:
+      tags: [Filmes]
+      operationId: substituirFilme
+      summary: Substitui um filme por completo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmeNovo'
+      responses:
+        '200':
+          description: Filme substituído
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filme'
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
+        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+    patch:
+      tags: [Filmes]
+      operationId: atualizarFilme
+      summary: Atualiza parte de um filme
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmeParcial'
+      responses:
+        '200':
+          description: Filme atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filme'
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
+        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+    delete:
+      tags: [Filmes]
+      operationId: removerFilme
+      summary: Remove um filme
+      responses:
+        '204':
+          description: Filme removido (sem corpo)
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '409': { $ref: '#/components/responses/Conflito' }
