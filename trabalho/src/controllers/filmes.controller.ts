@@ -16,6 +16,7 @@ type RequisicaoComId = Request<{ id: string }>;
 
 const CLASSIFICACOES_VALIDAS: Classificacao[] = ['L', '10', '12', '14', '16', '18'];
 
+// Extrai e valida o parâmetro :id da rota; lança erro 400 se não for um ID válido
 function obterId(req: RequisicaoComId): number {
     const id = lerId(req.params.id);
     if (id === undefined) {
@@ -27,6 +28,8 @@ function obterId(req: RequisicaoComId): number {
     return id;
 }
 
+// Converte o parâmetro de query emCartaz para booleano (ou undefined se omitido);
+// lança erro 400 se o valor não for true ou false
 function lerBooleano(valor: unknown): boolean | undefined {
     if (valor === undefined) {
         return undefined;
@@ -43,6 +46,8 @@ function lerBooleano(valor: unknown): boolean | undefined {
     );
 }
 
+// Lê e valida o filtro de classificacao da query string;
+// lança erro 400 se o valor não estiver entre as classificações permitidas
 function lerClassificacao(valor: unknown): Classificacao | undefined {
     const texto = lerTexto(valor);
     if (texto === undefined) {
@@ -57,6 +62,7 @@ function lerClassificacao(valor: unknown): Classificacao | undefined {
     return texto as Classificacao;
 }
 
+// Monta e valida o objeto de filtros, paginação e ordenação a partir da query string
 function obterFiltros(query: Request['query']): FiltrosFilme {
     const pagina = lerInteiro(query.pagina, 1);
     const limite = lerInteiro(query.limite, 10);
@@ -94,6 +100,7 @@ function obterFiltros(query: Request['query']): FiltrosFilme {
     };
 }
 
+// Lista filmes aplicando filtros, paginação e ordenação, retornando status 200
 export async function listar(
     req: Request,
     res: Response
@@ -104,6 +111,7 @@ export async function listar(
     res.status(StatusHttp.OK).json(resultado);
 }
 
+// Busca um filme específico pelo :id da URL e retorna status 200
 export async function buscar(
     req: RequisicaoComId,
     res: Response
@@ -114,6 +122,7 @@ export async function buscar(
     res.status(StatusHttp.OK).json(filme);
 }
 
+// Valida o corpo da requisição e cria um novo filme, retornando status 201 e header Location
 export async function criar(
     req: Request,
     res: Response
@@ -132,6 +141,7 @@ export async function criar(
         .json(novo);
 }
 
+// Valida o corpo completo e substitui todos os dados de um filme existente (PUT), retornando 200
 export async function substituir(
     req: RequisicaoComId,
     res: Response
@@ -149,6 +159,7 @@ export async function substituir(
         .json(await servico.substituir(id, corpo));
 }
 
+// Valida os campos enviados e atualiza parcialmente um filme existente (PATCH), retornando 200
 export async function atualizar(
     req: RequisicaoComId,
     res: Response
@@ -166,6 +177,7 @@ export async function atualizar(
         .json(await servico.atualizar(id, corpo));
 }
 
+// Remove um filme pelo :id e retorna status 204 sem conteúdo
 export async function remover(
     req: RequisicaoComId,
     res: Response
@@ -178,6 +190,7 @@ export async function remover(
         .end();
 }
 
+// Busca e retorna estatísticas gerais dos filmes com status 200
 export async function estatisticas(
     req: Request,
     res: Response

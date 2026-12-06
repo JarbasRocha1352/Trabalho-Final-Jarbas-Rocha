@@ -4,14 +4,15 @@ import { StatusHttp } from '../tipos/http';
 import { ambiente } from '../config/ambiente';
 import { ErroNegocio, TipoErroNegocio } from '../erros/erro-negocio';
 
-// Tradução dos erros de negócio para HTTP
+// Mapeia cada tipo de erro de negócio para o respectivo código de status HTTP
 const STATUS_POR_TIPO: Record<TipoErroNegocio, StatusHttp> = {
     'nao-encontrado': StatusHttp.NaoEncontrado,
     'conflito': StatusHttp.Conflito,
     'regra-violada': StatusHttp.EntidadeInvalida,
 };
 
-// Os QUATRO parâmetros são obrigatórios: é assim que o Express reconhece um middleware de erro
+// Middleware global de tratamento de erros do Express: exige 4 parâmetros e 
+// converte erros da aplicação, do Express ou falhas inesperadas em respostas JSON adequadas
 export function tratarErros(erro: unknown, req: Request, res: Response, next: NextFunction): void {
     // 0. Se a resposta já começou a ser enviada, deixa o Express encerrar a conexão
     if (res.headersSent) {

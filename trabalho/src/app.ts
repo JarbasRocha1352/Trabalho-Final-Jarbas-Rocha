@@ -5,8 +5,10 @@ import { rotaNaoEncontrada } from './middlewares/rota-nao-encontrada';
 import { tratarErros } from './middlewares/tratar-erros';
 import { ambiente } from './config/ambiente';
 
+// Instância principal da aplicação Express configurada com middlewares globais, rotas e tratamento de erros
 export const app = express();
 
+// Remove o cabeçalho X-Powered-By para não expor que a API usa Express
 app.disable('x-powered-by');
 app.use(registrarRequisicao);                           // 1. registra toda requisição
 app.use(express.json({ limit: ambiente.limiteCorpo })); // 2. lê corpos JSON (limite vem do .env)

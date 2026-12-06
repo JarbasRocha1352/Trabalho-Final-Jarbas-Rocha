@@ -1,7 +1,8 @@
 // Configuração do cliente Prisma que será gerado para uso no projeto.
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 // Configuração da conexão com o banco de dados.
@@ -10,17 +11,17 @@ datasource db {
 }
 
 model Filme {
-  id Int @id @default(autoincrement())
-  titulo String @db.VarChar(150)
-  precoIngresso Decimal @db.Decimal(10, 2) @map("preco_ingresso")
-  duracaoMinutos Int @map("duracao_minutos")
-  classificacao String @db.VarChar(2)
-  dataEstreia DateTime @map("data_estreia")
-  sinopse String? @db.VarChar(500)
-  emCartaz Boolean @default(true) @map("em_cartaz")
-  criadoEm DateTime @default(now()) @map("criado_em")
-  atualizadoEm DateTime @updatedAt @map("atualizado_em")
-
+  id             Int      @id @default(autoincrement())
+  titulo         String   @db.VarChar(150)
+  precoIngresso  Decimal  @map("preco_ingresso") @db.Decimal(10, 2)
+  duracaoMinutos Int      @map("duracao_minutos")
+  classificacao  String   @db.VarChar(2)
+  dataEstreia    DateTime @map("data_estreia")
+  sinopse        String?  @db.VarChar(500)
+  emCartaz       Boolean  @default(true) @map("em_cartaz")
+  genero         String?  @db.VarChar(50)
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  atualizadoEm   DateTime @updatedAt @map("atualizado_em")
 
   // @@map define o nome da tabela correspondente no banco de dados.
   @@map("filmes")

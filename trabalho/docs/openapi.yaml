@@ -1,5 +1,4 @@
 openapi: 3.0.3
-
 info:
   title: API de Cinema
   version: 1.0.0
@@ -14,111 +13,51 @@ components:
   schemas:
     Filme:
       type: object
-      required:
-        - id
-        - titulo
-        - precoIngresso
-        - duracaoMinutos
-        - classificacao
-        - dataEstreia
-        - emCartaz
+      required: [id, titulo, precoIngresso, duracaoMinutos, classificacao, dataEstreia, sinopse, emCartaz]
       properties:
-        id:
-          type: integer
-          readOnly: true
-          example: 1
-        titulo:
-          type: string
-          maxLength: 150
-          example: Interestelar
-        precoIngresso:
-          type: number
-          format: float
-          example: 32.0
-        duracaoMinutos:
-          type: integer
-          example: 169
+        id: { type: integer, readOnly: true, example: 1 }
+        titulo: { type: string, maxLength: 150, example: Interestelar }
+        precoIngresso: { type: number, format: float, example: 32.0 }
+        duracaoMinutos: { type: integer, example: 169 }
         classificacao:
           type: string
-          maxLength: 2
-          example: "12"
-        dataEstreia:
-          type: string
-          format: date-time
-          example: "2026-11-05T00:00:00.000Z"
-        sinopse:
-          type: string
-          maxLength: 500
-          example: Um grupo de astronautas viaja através de um buraco de minhoca no espaço.
-        emCartaz:
-          type: boolean
-          example: true
+          enum: ['L', '10', '12', '14', '16', '18']
+          example: '12'
+        dataEstreia: { type: string, format: date, example: '2026-11-05' }
+        sinopse: { type: string, maxLength: 500, example: 'Um grupo de astronautas viaja através de um buraco de minhoca no espaço.' }
+        emCartaz: { type: boolean, example: true }
     FilmeNovo:
       type: object
-      required:
-        - titulo
-        - precoIngresso
-        - duracaoMinutos
-        - classificacao
-        - dataEstreia
+      required: [titulo, precoIngresso, duracaoMinutos, classificacao, dataEstreia, sinopse, emCartaz]
       properties:
-        titulo:
-          type: string
-          maxLength: 150
-          example: Duna: Parte 2
+        titulo: { type: string, maxLength: 150, example: 'Duna: Parte 2' }
         precoIngresso:
           type: number
           format: float
           minimum: 0
           exclusiveMinimum: true
           example: 35.0
-        duracaoMinutos:
-          type: integer
-          example: 166
+        duracaoMinutos: { type: integer, minimum: 1, example: 166 }
         classificacao:
           type: string
-          maxLength: 2
-          example: "14"
-        dataEstreia:
-          type: string
-          format: date-time
-          example: "2026-11-12T00:00:00.000Z"
-        sinopse:
-          type: string
-          maxLength: 500
-          example: Paul Atreides se une a Chani e aos Fremen.
-        emCartaz:
-          type: boolean
-          default: true
-          example: true
+          enum: ['L', '10', '12', '14', '16', '18']
+          example: '14'
+        dataEstreia: { type: string, format: date, example: '2026-11-12' }
+        sinopse: { type: string, maxLength: 500, example: 'Paul Atreides se une a Chani e aos Fremen.' }
+        emCartaz: { type: boolean, example: true }
     FilmeParcial:
       type: object
       properties:
-        titulo:
-          type: string
-          maxLength: 150
-          example: Duna: Parte 2
-        precoIngresso:
-          type: number
-          format: float
-          example: 38.0
-        duracaoMinutos:
-          type: integer
-          example: 166
+        titulo: { type: string, maxLength: 150, example: 'Duna: Parte 2' }
+        precoIngresso: { type: number, format: float, example: 38.0 }
+        duracaoMinutos: { type: integer, minimum: 1, example: 166 }
         classificacao:
           type: string
-          maxLength: 2
-          example: "14"
-        dataEstreia:
-          type: string
-          format: date-time
-          example: "2026-11-12T00:00:00.000Z"
-        sinopse:
-          type: string
-          maxLength: 500
-        emCartaz:
-          type: boolean
-          example: false
+          enum: ['L', '10', '12', '14', '16', '18']
+          example: '14'
+        dataEstreia: { type: string, format: date, example: '2026-11-12' }
+        sinopse: { type: string, maxLength: 500 }
+        emCartaz: { type: boolean, example: false }
     PaginaFilmes:
       type: object
       properties:
@@ -126,15 +65,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Filme'
-        total:
-          type: integer
-          example: 6
-        pagina:
-          type: integer
-          example: 1
-        limite:
-          type: integer
-          example: 10
+        total: { type: integer, example: 6 }
+        pagina: { type: integer, example: 1 }
+        limite: { type: integer, example: 10 }
+    Estatisticas:
+      type: object
+      properties:
+        total: { type: integer, example: 10 }
+        emCartaz: { type: integer, example: 7 }
+        foraDeCartaz: { type: integer, example: 3 }
     Erro:
       type: object
       required: [erro]
@@ -196,13 +135,43 @@ paths:
       operationId: listarFilmes
       summary: Lista os filmes, com filtros e paginação
       parameters:
-        - { in: query, name: busca, schema: { type: string } }
-        - { in: query, name: precoMin, schema: { type: number } }
-        - { in: query, name: precoMax, schema: { type: number } }
-        - { in: query, name: ordem, schema: { type: string, enum: [titulo, precoIngresso, duracaoMinutos, dataEstreia] } }
-        - { in: query, name: ordem, name: direcao, schema: { type: string, enum: [asc, desc], default: asc } }
-        - { in: query, name: pagina, schema: { type: integer, minimum: 1, default: 1 } }
-        - { in: query, name: limite, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+        - in: query
+          name: busca
+          schema:
+            type: string
+        - in: query
+          name: classificacao
+          schema:
+            type: string
+            enum: ['L', '10', '12', '14', '16', '18']
+        - in: query
+          name: emCartaz
+          schema:
+            type: boolean
+        - in: query
+          name: ordem
+          schema:
+            type: string
+            enum: [titulo, precoIngresso, duracaoMinutos, classificacao, dataEstreia]
+        - in: query
+          name: direcao
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - in: query
+          name: pagina
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limite
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
       responses:
         '200':
           description: Página de filmes
@@ -210,8 +179,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginaFilmes'
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '405':
+          $ref: '#/components/responses/MetodoNaoPermitido'
     post:
       tags: [Filmes]
       operationId: criarFilme
@@ -235,11 +206,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Filme'
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
-        '409': { $ref: '#/components/responses/Conflito' }
-        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
-        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+        '405':
+          $ref: '#/components/responses/MetodoNaoPermitido'
+        '409':
+          $ref: '#/components/responses/Conflito'
+        '415':
+          $ref: '#/components/responses/TipoNaoSuportado'
+        '422':
+          $ref: '#/components/responses/EntidadeInvalida'
+  /filmes/estatisticas:
+    get:
+      tags: [Filmes]
+      operationId: obterEstatisticasFilmes
+      summary: Estatísticas de filmes em cartaz e fora de cartaz
+      responses:
+        '200':
+          description: Total de filmes, em cartaz e fora de cartaz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Estatisticas'
+        '405':
+          $ref: '#/components/responses/MetodoNaoPermitido'
   /filmes/{id}:
     parameters:
       - $ref: '#/components/parameters/IdFilme'
@@ -254,9 +242,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Filme'
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
-        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '405':
+          $ref: '#/components/responses/MetodoNaoPermitido'
     put:
       tags: [Filmes]
       operationId: substituirFilme
@@ -274,12 +265,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Filme'
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
-        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
-        '409': { $ref: '#/components/responses/Conflito' }
-        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
-        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '405':
+          $ref: '#/components/responses/MetodoNaoPermitido'
+        '409':
+          $ref: '#/components/responses/Conflito'
+        '415':
+          $ref: '#/components/responses/TipoNaoSuportado'
+        '422':
+          $ref: '#/components/responses/EntidadeInvalida'
     patch:
       tags: [Filmes]
       operationId: atualizarFilme
@@ -297,12 +294,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Filme'
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
-        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
-        '409': { $ref: '#/components/responses/Conflito' }
-        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
-        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '405':
+          $ref: '#/components/responses/MetodoNaoPermitido'
+        '409':
+          $ref: '#/components/responses/Conflito'
+        '415':
+          $ref: '#/components/responses/TipoNaoSuportado'
+        '422':
+          $ref: '#/components/responses/EntidadeInvalida'
     delete:
       tags: [Filmes]
       operationId: removerFilme
@@ -310,7 +313,11 @@ paths:
       responses:
         '204':
           description: Filme removido (sem corpo)
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
-        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
-        '409': { $ref: '#/components/responses/Conflito' }
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '405':
+          $ref: '#/components/responses/MetodoNaoPermitido'
+        '409':
+          $ref: '#/components/responses/Conflito'

@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from 'express';
 import { StatusHttp } from '../tipos/http';
-// Só deixa passar corpos declarados como JSON
+
+// Middleware que valida se a requisição possui Content-Type application/json;
+// caso contrário, responde com 415 (Tipo Não Suportado) e interrompe o fluxo
 export function exigirJson(req: Request, res: Response, next: NextFunction): void {
     if (!req.is('application/json')) {
         res.status(StatusHttp.TipoNaoSuportado).json({
