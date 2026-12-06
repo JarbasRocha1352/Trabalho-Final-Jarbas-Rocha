@@ -1,0 +1,319 @@
+{
+  "info": {
+    "_postman_id": "449df7db-ed9d-462b-97a6-c74883ea85f5",
+    "name": "Backend II - Cinemas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58737203",
+    "_collection_link": "https://go.postman.co/collection/58737203-449df7db-ed9d-462b-97a6-c74883ea85f5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Listar Filmes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 200', () => pm.response.to.have.status(200));",
+              "pm.test('Traz a página de filmes', () => {",
+              "  const c = pm.response.json();",
+              "  pm.expect(c.dados).to.be.an('array');",
+              "  pm.expect(c.total).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/filmes",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Filmes em Cartaz",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Retorna os filmes filtrados por emCartaz', () => {",
+              "  const corpo = pm.response.json();",
+              "  const lista = Array.isArray(corpo) ? corpo : (corpo.dados ?? []);",
+              "  const esperado = pm.request.url.query.get('emCartaz') === 'false' ? false : true;",
+              "",
+              "  lista.forEach((filme) => {",
+              "    pm.expect(filme.emCartaz).to.eql(esperado);",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/filmes?emCartaz=false",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes"
+          ],
+          "query": [
+            {
+              "key": "emCartaz",
+              "value": "false"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obter estatísticas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/filmes/estatisticas",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes",
+            "estatisticas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Criar Filmes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 201', () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Header Location presente', () => {",
+              "  pm.response.to.have.header('Location');",
+              "});",
+              "",
+              "const corpo = pm.response.json();",
+              "pm.environment.set('ultimo_id', corpo.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"titulo\": \"A Viagem de Chihiro\",\r\n    \"precoIngresso\": 25.0,\r\n    \"duracaoMinutos\": 125,\r\n    \"classificacao\": \"L\",\r\n     \"dataEstreia\": \"2001-07-20\",\r\n    \"sinopse\": \"Uma garota de dez anos entra no mundo secreto dos espíritos e                                                              precisa trabalhar em uma casa de banhos para salvar seus pais.\",\r\n    \"emCartaz\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/filmes/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Buscar Filmes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/filmes/{{ultimo_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes",
+            "{{ultimo_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Substituir Filme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Ponyo - Uma Amizade que Veio do Mar\",\r\n  \"precoIngresso\": 25.5,\r\n  \"duracaoMinutos\": 101,\r\n  \"classificacao\": \"L\",\r\n  \"dataEstreia\": \"2008-07-19\",\r\n  \"sinopse\": \"Um garoto de cinco anos faz amizade com Ponyo, uma peixinha dourada que deseja se tornar humana.\",\r\n  \"emCartaz\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/filmes/{{ultimo_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes",
+            "{{ultimo_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Atualizar filme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"precoIngresso\": 22.5,\r\n  \"emCartaz\": false\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/filmes/{{ultimo_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes",
+            "{{ultimo_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Remover Filme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status é 204', () => {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/filmes/{{ultimo_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "filmes",
+            "{{ultimo_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
